@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Terminal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="terminal-container">
+    <div class="terminal-header">
+      <div class="buttons">
+        <span class="red"></span>
+        <span class="yellow"></span>
+        <span class="green"></span>
+      </div>
+      <div class="title">CODEMATE.AI Terminal</div>
+    </div>
+
+    <div class="terminal-body" id="terminal-box"></div>
+
+    <div class="terminal-input-container">
+      <input type="text" id="terminal-input" placeholder="Type a command or ask AI..." autocomplete="off"/>
+      <button onclick="handleInput()">▶</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

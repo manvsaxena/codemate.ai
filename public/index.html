@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODEMATE.AI Terminal</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Fira+Code&display=swap');
+
+    body {
+        margin: 0;
+        font-family: 'Fira Code', monospace;
+        background: #0d1117;
+        color: #c9d1d9;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+
+    header {
+        background: #161b22;
+        padding: 10px 20px;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #58a6ff;
+    }
+
+    #terminal-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        overflow-y: auto;
+        background: #0d1117;
+    }
+
+    #terminal-box {
+        flex: 1;
+        overflow-y: auto;
+        white-space: pre-wrap;
+    }
+
+    .user-msg {
+        color: #58a6ff;
+        margin: 2px 0;
+    }
+
+    .ai-msg {
+        color: #c9d1d9;
+        margin: 2px 0;
+    }
+
+    #input-bar {
+        display: flex;
+        border-top: 1px solid #30363d;
+        padding: 10px 20px;
+        background: #161b22;
+    }
+
+    #terminal-input {
+        flex: 1;
+        background: #0d1117;
+        border: none;
+        color: #c9d1d9;
+        font-family: 'Fira Code', monospace;
+        font-size: 1rem;
+        outline: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+
+    #send-btn {
+        background: #238636;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        margin-left: 10px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    #send-btn:hover {
+        background: #2ea043;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background-color: #30363d;
+        border-radius: 4px;
+    }
+
+</style>
+</head>
+<body>
+
+<header>CODEMATE.AI Terminal</header>
+
+<div id="terminal-container">
+    <div id="terminal-box"></div>
+</div>
+
+<div id="input-bar">
+    <input type="text" id="terminal-input" placeholder="Enter command or AI query..."/>
+    <button id="send-btn">Send</button>
+</div>
+
+<script>
+const history = [];
+let historyIndex = -1;
+const commands = ["ls","pwd","cd","mkdir","rm","echo","cat","touch","clear"];
+
+const input = document.getElementById("terminal-input");
+const box = document.getElementById("terminal-box");
+const btn = document.getElementById("send-btn");
+
+async function sendCommand() {
+    const message = input.value.trim();
+    if (!message) return;
+
+    // Display user command
+    box.innerHTML += `<div class="user-msg">$ ${message}</div>`;
+    box.scrollTop = box.scrollHeight;
+
+    // Save history
+    history.push(message);
+    historyIndex = history.length;
+    input.value = "";
+
+    // Determine if it is a shell command
+    const shellRegex = /^(ls|pwd|cd|mkdir|rm|echo|cat|touch|clear)\b/;
+    const endpoint = shellRegex.test(message) ? "/command" : "/chat";
+    const payload = shellRegex.test(message) ? { cmd: message } : { message };
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        const output = data.output || data.reply || data.error || "❌ Unknown error";
+        box.innerHTML += `<div class="ai-msg">${output}</div>`;
+        box.scrollTop = box.scrollHeight;
+    } catch (err) {
+        box.innerHTML += `<div class="ai-msg">❌ ${err}</div>`;
+    }
+}
+
+// Button click
+btn.addEventListener("click", sendCommand);
+
+// Enter key
+input.addEventListener("keydown", function(e){
+    if(e.key === "Enter") sendCommand();
+    else if (e.key === "ArrowUp") {
+        if (historyIndex > 0) {
+            historyIndex--;
+            input.value = history[historyIndex];
+        }
+        e.preventDefault();
+    } else if (e.key === "ArrowDown") {
+        if (historyIndex < history.length - 1) {
+            historyIndex++;
+            input.value = history[historyIndex];
+        } else {
+            historyIndex = history.length;
+            input.value = "";
+        }
+        e.preventDefault();
+    } else if (e.key === "Tab") {
+        e.preventDefault();
+        const partial = input.value.trim();
+        const match = commands.find(c => c.startsWith(partial));
+        if(match) input.value = match;
+    }
+});
+</script>
+
+</body>
+</html>

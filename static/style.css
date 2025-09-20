@@ -1,0 +1,98 @@
+/* General reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Fira Code', monospace;
+}
+
+body {
+  background: #0a0f1b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* Terminal container */
+.terminal-container {
+  width: 800px;
+  max-width: 95%;
+  background: #071a2d;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header with buttons */
+.terminal-header {
+  display: flex;
+  align-items: center;
+  background: #0b1b33;
+  padding: 8px 12px;
+  color: #fff;
+}
+
+.buttons span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.red { background: #ff605c; }
+.yellow { background: #ffbd44; }
+.green { background: #00ca4e; }
+
+.title {
+  margin-left: 12px;
+  font-weight: bold;
+}
+
+/* Terminal body */
+.terminal-body {
+  padding: 12px;
+  height: 400px;
+  overflow-y: auto;
+  background: #071a2d;
+  color: #e6eef6;
+  font-size: 14px;
+}
+
+/* User and AI messages */
+.user-msg { color: #00ffea; margin-bottom: 6px; }
+.ai-msg { color: #fffa; margin-bottom: 6px; }
+
+/* Input container */
+.terminal-input-container {
+  display: flex;
+  border-top: 1px solid #1f2a3a;
+}
+
+#terminal-input {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  outline: none;
+  font-family: 'Fira Code', monospace;
+  font-size: 14px;
+  background: #0a1b33;
+  color: #e6eef6;
+}
+
+.terminal-input-container button {
+  background: #0b2a4a;
+  color: #fff;
+  border: none;
+  padding: 0 20px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: 0.2s;
+}
+
+.terminal-input-container button:hover {
+  background: #1f3b61;
+}
